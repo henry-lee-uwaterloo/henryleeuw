@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Henry Lee — mechanical engineering and robotics projects">
+<title>Henry Lee — Robotics</title>
+<style>
+:root{--page:#0e0e0e;--right:#121212;--text:#e9e6df;--muted:#aaa59d;--faint:#85817c;--rule:#33302d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--page);color:var(--text);font:16px/1.55 'Times New Roman',Times,serif}
+a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:white}
+.site{width:min(1170px,100%);margin:auto;display:grid;grid-template-columns:390px minmax(0,1fr);height:100vh;min-height:570px;border-left:1px solid #202020;border-right:1px solid #202020}
+.sidebar{padding:62px 44px 32px 38px;border-right:1px solid var(--rule);height:100vh;min-height:570px;display:flex;flex-direction:column}
+.sidebar-main{max-width:320px}
+h1{font-size:clamp(39px,4vw,56px);font-weight:700;line-height:1.08;letter-spacing:-1.4px;margin:0 0 36px}
+.bio p{margin:0 0 19px;line-height:1.62;color:var(--muted)}
+.links{display:flex;gap:21px;flex-wrap:wrap;margin-top:30px;font-size:16px}
+.sidefoot{margin-top:auto;padding-top:24px;color:var(--faint);font-size:13px}
+.right{height:100vh;min-height:570px;overflow-y:auto;overscroll-behavior:contain;background:var(--right)}
+.content{padding:62px 46px 90px;max-width:790px}
+.section{margin:0 0 59px}
+h2{color:var(--faint);font-size:16px;line-height:1.5;font-weight:400;margin:0 0 24px;text-transform:lowercase}
+.work-lines{margin:0}
+.work-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;padding:14px 0 19px;border-bottom:1px solid var(--rule)}
+.work-row:first-child{padding-top:2px}
+.work-row h3{margin:0 0 5px;font-size:19px;line-height:1.2;font-weight:400;color:var(--text)}
+.work-row p{margin:0;font-size:15px;color:var(--muted);line-height:1.4}
+.work-row time{font-size:14px;color:var(--faint);white-space:nowrap;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 34px}
+.project{appearance:none;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer;min-width:0}
+.project:focus-visible{outline:1px solid #aaa49a;outline-offset:7px}
+.project:hover .project-title{text-decoration:underline;text-underline-offset:4px}
+.project-visual{width:100%;height:220px;display:flex;justify-content:center;align-items:center;overflow:hidden;margin-bottom:13px}
+.project-visual img{width:100%;height:100%;object-fit:contain;display:block}
+.project-title{font-weight:400;font-size:18px;line-height:1.25;margin:0 0 4px}
+.project-sub{color:var(--faint);font-size:14px;line-height:1.35;font-style:italic;margin:0}
+@media(max-width:1000px){.site{grid-template-columns:330px minmax(0,1fr)}.sidebar{padding:42px 30px 30px}.content{padding:42px 30px 65px}.project-visual{height:190px}}
+@media(max-width:760px){.site{display:block;height:auto;min-height:0;border:0}.sidebar{height:auto;min-height:0;padding:37px 25px 36px;border-right:0;border-bottom:1px solid var(--rule)}.sidefoot{margin-top:24px;padding:0}.right{height:auto;min-height:0;overflow:visible}.content{padding:34px 25px 66px}.grid{gap:36px 22px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.project-visual{height:250px}.work-row{grid-template-columns:minmax(0,1fr) auto;gap:15px}h1{font-size:41px;margin-bottom:27px}}
+/* Simple native project detail view */
+dialog{width:min(850px,calc(100% - 28px));max-height:calc(100vh - 30px);padding:0;border:1px solid #393633;background:#151515;color:var(--text);font:inherit;box-shadow:0 18px 70px rgba(0,0,0,.7)}
+dialog::backdrop{background:rgba(0,0,0,.78)}
+.dhead{display:flex;justify-content:space-between;gap:20px;align-items:start;padding:21px 25px 15px;border-bottom:1px solid var(--rule)}
+.dhead h2{font-size:23px;line-height:1.2;margin:0 0 3px;color:var(--text);text-transform:none}
+.dhead p{font-size:15px;color:var(--faint);margin:0;font-style:italic}
+.close{appearance:none;border:0;background:none;color:var(--muted);font:17px/1.2 'Times New Roman',Times,serif;padding:0;cursor:pointer}
+.close:hover{color:white}
+.dbody{padding:23px 25px 27px;overflow:auto;max-height:calc(100vh - 156px)}
+.dimages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.dimages.single{grid-template-columns:minmax(0,420px)}
+.dimages figure{margin:0;display:flex;align-items:center;justify-content:center;background:#1b1b1b;min-height:205px}
+.dimages img{width:100%;height:210px;object-fit:contain}
+.points{list-style:disc;padding-left:22px;margin:0;color:var(--muted);line-height:1.6}
+.points li{margin:0 0 10px}
+@media(max-width:650px){.dimages{grid-template-columns:1fr 1fr}.dimages figure:first-child{grid-column:1/-1}.dimages img{height:230px}.dhead,.dbody{padding-left:18px;padding-right:18px}}
+
+/* Revised project detail viewer — editorial featured image + image selector */
+dialog{
+ width:min(980px,calc(100vw - 28px));
+ max-height:calc(100dvh - 28px);
+ border-color:#363430;
+}
+.dhead{padding:24px 30px 20px}
+.dhead h2{font-size:25px;margin-bottom:6px}
+.dhead p{font-size:15px}
+.dbody{padding:28px 30px 34px;max-height:calc(100dvh - 149px)}
+.detail-media{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 132px;
+ gap:14px;
+ margin-bottom:30px;
+ align-items:stretch;
+}
+.feature-figure{
+ margin:0;
+ min-height:340px;
+ position:relative;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:18px;
+ background:#1b1b1b;
+ border:1px solid #292929;
+}
+.feature-figure img{
+ width:100%;
+ height:min(43vh,420px);
+ min-height:260px;
+ object-fit:contain;
+ display:block;
+}
+.feature-figure figcaption{
+ position:absolute;
+ right:15px;
+ bottom:12px;
+ color:#88837c;
+ font-size:12px;
+ font-variant-numeric:tabular-nums;
+}
+.detail-thumbnails{
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+ min-width:0;
+}
+.detail-thumbnails[hidden]{display:none}
+.detail-media:has(.detail-thumbnails[hidden]){grid-template-columns:1fr}
+.thumb{
+ appearance:none;
+ background:#1b1b1b;
+ border:1px solid #292929;
+ padding:7px;
+ height:114px;
+ cursor:pointer;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+.thumb[aria-pressed="true"]{border-color:#c7c0b4}
+.thumb:hover{border-color:#89837b}
+.thumb img{display:block;width:100%;height:100%;object-fit:contain}
+.detail-copy{
+ border-top:1px solid var(--rule);
+ padding-top:22px;
+}
+.detail-copy h3{
+ color:var(--faint);
+ font-size:15px;
+ font-weight:400;
+ margin:0 0 17px;
+ text-transform:lowercase;
+}
+.points{
+ max-width:820px;
+ font-size:16px;
+ line-height:1.64;
+ padding-left:23px;
+}
+.points li{
+ padding-left:3px;
+ margin-bottom:16px;
+}
+@media(max-width:650px){
+ .dhead{padding:18px 19px 16px}
+ .dbody{padding:18px 19px 24px}
+ .detail-media{grid-template-columns:minmax(0,1fr);gap:10px}
+ .feature-figure{min-height:250px;padding:12px}
+ .feature-figure img{height:280px;min-height:0}
+ .detail-thumbnails{flex-direction:row;gap:9px}
+ .thumb{flex:0 0 86px;height:76px;padding:5px}
+ .points{font-size:15px}
+}
+
+
+/* UMI is intentionally a short work-in-progress note. */
+.points.umi-summary { list-style:none; padding-left:0; }
+.points.umi-summary li { padding-left:0; margin-bottom:14px; }
+
+/* Split project detail view: gallery left, description right */
+dialog#detail{
+ width:min(1060px, calc(100vw - 36px)); max-height:min(88dvh, 920px);
+ padding:0; overflow:visible; border:1px solid #343331;
+ background:#161616; color:var(--text); border-radius:6px;
+ box-shadow:0 22px 86px #000b;
+}
+dialog#detail::backdrop{background:rgba(0,0,0,.83)}
+.project-close{
+ position:absolute; top:-38px; right:-1px; z-index:5;
+ width:32px; height:32px; border:0; background:transparent;
+ font:27px/1 Arial,sans-serif; color:#d5d1ca; cursor:pointer;
+}
+.project-close:hover{color:#fff}
+.project-detail-layout{
+ display:grid; grid-template-columns:minmax(0, 1.12fr) minmax(0, .88fr);
+ gap:28px; padding:18px; max-height:min(88dvh,920px); overflow-y:auto;
+ align-items:start;
+}
+.detail-media{display:block; min-width:0; margin:0}
+.feature-figure{
+ display:flex; align-items:center; justify-content:center;
+ position:relative; min-height:0; margin:0; padding:9px;
+ background:#202020; border:1px solid #292929; border-radius:5px;
+}
+.feature-figure img{
+ width:100%; height:clamp(220px, 36vh, 390px);
+ min-height:0; object-fit:contain; display:block;
+}
+.feature-figure figcaption{
+ position:absolute; right:12px; bottom:9px; padding:3px 7px;
+ font-size:12px; color:#cbc5bc; background:#161616c9;
+ border-radius:3px; font-variant-numeric:tabular-nums;
+}
+.detail-thumbnails{
+ margin-top:10px; display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px;
+}
+.detail-thumbnails[hidden]{display:none}
+.thumb{
+ display:flex; align-items:center; justify-content:center;
+ width:100%; height:112px; margin:0; padding:5px;
+ background:#202020; border:1px solid #292929; border-radius:5px;
+ appearance:none; cursor:pointer;
+}
+.thumb[aria-pressed="true"]{border-color:#c8c0b5}
+.thumb:hover{border-color:#89837b}
+.thumb img{display:block;width:100%;height:100%;object-fit:contain}
+.detail-copy{
+ min-width:0; border:0; padding:5px 16px 15px 0;
+}
+.detail-copy h2{
+ margin:0 0 4px; font-size:24px; line-height:1.2;
+ text-transform:none; font-weight:400; color:var(--text);
+}
+.detail-sub{
+ margin:0 0 22px; color:var(--faint);
+ font:italic 15px/1.45 'Times New Roman',Times,serif;
+}
+.detail-writing{max-width:100%;}
+.points{font-size:15px;line-height:1.53; padding-left:18px; margin:0; color:var(--muted);}
+.points li{padding:0; margin:0 0 12px}
+.points.umi-summary{list-style:none; padding-left:0}
+.points.umi-summary li{margin-bottom:18px}
+.detail-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:24px}
+.detail-tags span{
+ padding:5px 8px; font:12px/1.3 Arial,sans-serif; border-radius:2px;
+ background:#272727; color:#bcb7af;
+}
+.visually-hidden{
+ position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+ overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+@media(max-width:700px){
+ dialog#detail{width:min(560px,calc(100vw - 26px));max-height:calc(100dvh - 55px)}
+ .project-detail-layout{grid-template-columns:1fr;gap:23px;padding:14px;max-height:calc(100dvh - 55px)}
+ .feature-figure img{height:clamp(220px,36vh,340px)}
+ .thumb{height:92px}
+ .detail-copy{padding:0 5px 13px}
+ .detail-copy h2{font-size:22px}
+ .detail-sub{margin-bottom:18px}
+}
+
+
+/* Larger images in the project detail gallery, without cropping. */
+@media (min-width: 901px) {
+  dialog#detail { width: min(1320px, calc(100vw - 42px)); max-height: min(92dvh, 1060px); }
+  .project-detail-layout {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr);
+    gap: 30px;
+    padding: 22px;
+    max-height: min(92dvh, 1060px);
+  }
+  .feature-figure { padding: 7px; }
+  .feature-figure img { height: clamp(360px, 54dvh, 610px); }
+  .thumb { height: clamp(115px, 16dvh, 165px); padding: 5px; }
+  .detail-copy { padding-top: 5px; }
+}
+@media (min-width: 701px) and (max-width: 900px) {
+  dialog#detail { width: calc(100vw - 28px); max-height: 92dvh; }
+  .project-detail-layout { grid-template-columns: minmax(0,1.1fr) minmax(0,.9fr); gap: 17px; max-height:92dvh; }
+  .feature-figure img { height: clamp(290px,48dvh,490px); }
+  .thumb { height: 105px; }
+}
+@media (max-width: 700px) {
+  .feature-figure img { height: clamp(300px,46dvh,460px); }
+  .thumb { height: 108px; }
+}
+
+
+/* Horizontal editorial layout: intro masthead, work strip, one featured project. */
+html { scroll-padding-top: 30px; }
+body { min-height:100vh; }
+.site {
+  width:min(1160px,100%);
+  min-height:100vh;
+  height:auto;
+  display:block;
+  border-left:1px solid #202020;
+  border-right:1px solid #202020;
+}
+.masthead {
+  display:grid;
+  grid-template-columns:minmax(275px, .88fr) minmax(0, 1.12fr);
+  gap:58px;
+  padding:76px 60px 67px;
+  align-items:start;
+}
+.mast-identity { align-self:start; }
+.mast-identity h1 { font-size:clamp(40px,4.2vw,54px);margin:0 0 16px; }
+.mast-caption { font-size:15px;color:var(--faint);margin:0; }
+.mast-intro { padding-top:1px;max-width:590px; }
+.mast-intro .bio p { margin-bottom:15px;max-width:560px; }
+.mast-intro .links { margin-top:25px; }
+.site main { padding:0 60px 90px; }
+.site .section { margin:0; }
+.work-section {
+  display:grid;
+  grid-template-columns:180px minmax(0,1fr);
+  gap:34px;
+  padding:44px 0 49px;
+}
+.work-section h2 { margin:0; }
+.work-section .work-lines {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:38px;}
+.work-section .work-row {
+  display:block;
+  padding:0 12px 0 0;
+  border:0;
+  min-width:0;
+}
+.work-section .work-row:first-child {padding-top:0;}
+.work-section .work-row h3{margin:0 0 5px;font-size:19px;}
+.work-section .work-row p{font-size:15px;line-height:1.52;}
+.work-section time {
+  display:block;
+  font-size:13px;
+  margin-top:11px;
+  color:var(--faint);
+}
+.project-section { padding-top:43px; }
+.section-heading {display:flex;justify-content:space-between;gap:18px;align-items:baseline;margin-bottom:29px;}
+.section-heading h2{margin:0;}
+.section-heading p{margin:0;color:var(--faint);font-size:14px;font-style:italic;}
+.site .grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  column-gap:46px;
+  row-gap:55px;
+}
+.site .grid > .project{align-self:start;}
+.site .project {display:block;min-width:0;}
+.site .project-visual {height:235px;margin-bottom:17px;}
+.site .project-title{font-size:19px;margin-bottom:4px;}
+.site .project-sub{font-size:15px;}
+
+@media(max-width:950px){
+ .masthead {grid-template-columns:minmax(215px,.85fr) minmax(0,1.15fr);padding:57px 38px 51px;gap:30px;}
+ .site main {padding:0 38px 70px;}
+ .site-footer {padding-left:38px;padding-right:38px;}
+ .work-section {grid-template-columns:135px minmax(0,1fr);gap:22px;}
+ .work-section .work-lines {gap:18px;}
+ .site .project.featured {gap:25px;}
+}
+@media(max-width:700px){
+ .site {border:0;}
+ .masthead {display:block;padding:42px 26px 36px;}
+ .mast-identity{margin-bottom:26px;}
+ .mast-identity h1 {font-size:45px;margin-bottom:10px;}
+ .mast-intro .links {margin-top:25px;}
+ .site main {padding:0 26px 65px;}
+ .work-section{display:block;padding:30px 0 32px;}
+ .work-section h2 {margin-bottom:20px;}
+ .work-section .work-lines {display:block;}
+ .work-section .work-row {border-bottom:1px solid var(--rule);padding:12px 0 18px;}
+ .work-section .work-row:last-child {border:0;padding-bottom:0;}
+ .project-section {padding-top:31px;}
+ .section-heading {align-items:start;}
+ .section-heading p {text-align:right;max-width:165px;}
+ .site .grid{gap:30px 18px;}
+ .site .project-visual{height:210px;}
+ .site-footer {padding-left:26px;padding-right:26px;}
+}
+@media(max-width:430px){
+ .site .grid {grid-template-columns:1fr;row-gap:29px;}
+ .site .project-visual{height:280px;}
+}
+
+
+/* Compact editorial arrangement: section labels in a shared left rail. */
+@media (min-width: 701px) {
+  .site { width: min(1010px, 100%); }
+  .masthead {
+    grid-template-columns: minmax(230px, .82fr) minmax(0, 1.18fr);
+    column-gap: 38px;
+    padding: 61px 49px 54px;
+  }
+  .site main { padding: 0 49px 78px; }
+  .work-section {
+    grid-template-columns: 135px minmax(0,1fr);
+    gap: 24px;
+    padding: 36px 0 30px;
+  }
+  .work-section .work-lines { gap: 22px; }
+  .project-section {
+    display: grid;
+    grid-template-columns: 135px minmax(0,1fr);
+    column-gap: 24px;
+    align-items: start;
+    padding-top: 35px;
+  }
+  .project-section .section-heading {
+    display: block;
+    margin: 0;
+    padding-top: 3px;
+  }
+  .project-section .section-heading h2 { margin: 0 0 15px; }
+  .project-section .section-heading p {
+    font-size: 13px;
+    line-height: 1.5;
+    text-align: left;
+  }
+  .project-section .grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    column-gap: 23px;
+    row-gap: 43px;
+  }
+  .project-section .project-visual {
+    height: 215px;
+    margin-bottom: 12px;
+  }
+  .site-footer { padding-left: 49px; padding-right: 49px; }
+}
+@media (min-width: 701px) and (max-width: 850px) {
+  .masthead { padding: 49px 30px 43px; gap: 26px; }
+  .site main { padding-left: 30px; padding-right: 30px; }
+  .site-footer { padding-left: 30px; padding-right: 30px; }
+  .work-section, .project-section { grid-template-columns: 110px minmax(0,1fr); gap: 18px; }
+  .project-section .project-visual { height: 182px; }
+}
+/* Preserve a clean one-column introduction and original project gallery on mobile. */
+@media (max-width: 700px) {
+  .project-section { display: block; }
+}
+
+
+/* Compact vertical masthead; intentionally different from a two-sided bio layout. */
+.site { width:min(780px, calc(100% - 36px)); }
+.masthead {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  column-gap:22px;
+  row-gap:24px;
+  padding:52px 38px 24px;
+  align-items:end;
+}
+.mast-identity h1 {font-size:clamp(38px, 5vw, 50px);margin:0 0 9px;}
+.mast-caption{font-size:14px;}
+.masthead > .links {
+  margin:0 0 3px; padding:0; align-self:end;
+  display:flex; flex-wrap:wrap; justify-content:flex-end; gap:17px;
+  font-size:15px;
+}
+.mast-intro { grid-column:1 / -1; max-width:620px; padding:0; }
+.mast-intro .bio p{margin:0 0 11px; line-height:1.55;}
+.site main {padding:0 38px 58px;}
+.work-section {grid-template-columns:120px minmax(0,1fr);gap:18px;padding:25px 0 36px;}
+.work-section .work-lines{gap:18px;}
+.project-section{display:block;padding-top:24px;}
+.project-section .section-heading{
+  display:flex; align-items:baseline; justify-content:space-between;
+  gap:14px; margin:0 0 18px; padding:0;
+}
+.project-section .section-heading h2 {margin:0;}
+.project-section .section-heading p {text-align:right;max-width:none;margin:0;font-size:13px;}
+.project-section .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:42px;}
+.project-section .project-visual{height:216px;margin-bottom:12px;}
+@media (min-width:701px) and (max-width:850px){
+ .masthead{padding:45px 29px 22px;gap:18px;}
+ .site main{padding:0 29px 56px;}
+ .site-footer{padding-left:29px;padding-right:29px;}
+ .work-section{grid-template-columns:110px minmax(0,1fr);gap:16px;}
+ .project-section .project-visual{height:195px;}
+}
+@media (max-width:700px){
+ .site{width:100%;}
+ .masthead{display:block;padding:36px 24px 17px;}
+ .masthead > .links{justify-content:flex-start;margin:16px 0 18px;gap:18px;}
+ .mast-intro{max-width:100%;}
+ .site main{padding:0 24px 50px;}
+ .work-section{display:block;padding:24px 0 25px;}
+ .work-section .work-lines{display:block;}
+ .project-section{padding-top:24px;}
+ .project-section .section-heading{margin-bottom:20px;}
+ .project-section .grid{gap:31px 17px;}
+ .project-section .project-visual{height:205px;}
+ .site-footer{padding-left:24px;padding-right:24px;}
+}
+@media(max-width:430px){
+ .project-section .grid{grid-template-columns:1fr;}
+ .project-section .project-visual{height:260px;}
+ .project-section .section-heading p{font-size:12px;max-width:160px;}
+}
+
+
+/* Only the UMI project gets an interactive 3D viewer; other project popups unchanged. */
+.umi-view-controls {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;}
+.umi-view-controls[hidden],.umi-model-container[hidden],.feature-figure[hidden]{display:none!important}
+.umi-view-button{
+  background:#222;color:var(--muted);font:15px 'Times New Roman',serif;
+  border:1px solid #373431;padding:7px 14px;cursor:pointer;
+}
+.umi-view-button.is-active{color:#f0eae0;border-color:#b7afa5;background:#2b2926}
+.umi-view-button:focus-visible{outline:2px solid #ddd4c8;outline-offset:3px}
+.umi-controls-help{color:var(--faint);font-size:13px;margin-left:auto}
+.umi-model-container{position:relative;background:#202020;border:1px solid #292929;min-height:410px;overflow:hidden;}
+.umi-model-container model-viewer{
+  display:block;width:100%;height:clamp(360px,52vh,610px);
+  background:radial-gradient(ellipse at center,#282828 0%,#202020 75%);
+  --poster-color:#202020;
+}
+.umi-viewer-status{position:absolute;bottom:12px;left:14px;right:14px;
+  pointer-events:none;color:#b9b3aa;font-size:13px;text-align:center;}
+@media(max-width:700px){
+ .umi-model-container{min-height:310px}
+ .umi-model-container model-viewer{height:clamp(300px,42vh,480px)}
+ .umi-controls-help{width:100%;margin-left:0}
+}
+
+
+.umi-pose-controls{display:flex;gap:7px;flex-wrap:wrap;flex-basis:100%;padding-top:2px;}
+.umi-pose-button{
+  background:#1f1f1f;color:#c9c2b9;border:1px solid #393632;
+  padding:7px 11px;cursor:pointer;font:14px 'Times New Roman',Times,serif;
+}
+.umi-pose-button:hover{background:#2b2927;border-color:#827970;color:#fff;}
+.umi-pose-button:focus-visible{outline:2px solid #ddd4c8;outline-offset:2px;}
+
+</style>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.4.0/model-viewer.min.js"></script>
+</head>
+<body>
+<div class="site">
+  <header class="masthead" id="top">
+    <div class="mast-identity">
+      <h1>Henry Lee</h1>
+
+    </div>
+    <nav class="links" aria-label="Contact and navigation">
+      <a href="mailto:h94lee@uwaterloo.ca">email</a>
+      <a href="https://www.linkedin.com/in/henry-lee-a4271a279/" target="_blank" rel="noopener noreferrer">linkedin</a>
+
+    </nav>
+    <div class="mast-intro">
+      <div class="bio">
+        <p>I'm a mechanical engineering student at Waterloo, and I love building things that make robots more capable.</p>
+        <p>At WATonomous, I've been designing grippers and data collection hardware for what we're building as Canada's first undergraduate-developed humanoid robot. I'm also joining Forcen to work on force and torque sensors for robotics.</p>
+        <p>What excites me most is pushing the limits of what robots can do, making them stronger, more capable, and better at interacting with the world. When I'm not working on robots, you'll usually find me in the gym, swimming, playing rugby or playing fortnite.</p>
+      </div>
+
+    </div>
+  </header>
+  <main id="scroll-area">
+    <section class="section work-section" id="work">
+      <h2>current work</h2>
+      <div class="work-lines">
+        <div class="work-row"><div><h3>WATonomous</h3><p>Building grippers and teleoperation hardware for humanoid robots.</p></div><time>ongoing</time></div>
+        <div class="work-row"><div><h3>Forcen</h3><p>Testing and design for industry leading force torque sensors</p></div><time>Jan 2027</time></div>
+      </div>
+    </section>
+    <section class="section project-section" id="projects">
+      <div class="section-heading"><h2>projects</h2></div>
+      <div class="grid" id="project-grid"></div>
+    </section>
+  </main>
+</div>
+<dialog id="detail" aria-labelledby="detail-title">
+  <button class="close project-close" id="close" type="button" aria-label="Close project details">×</button>
+  <div class="project-detail-layout">
+    <div class="detail-media">
+      <div class="umi-view-controls" id="umi-view-controls" hidden>
+        <button type="button" id="umi-show-3d" class="umi-view-button is-active" aria-pressed="true">3D model</button>
+        <button type="button" id="umi-show-render" class="umi-view-button" aria-pressed="false">Images</button>
+        <span class="umi-controls-help">Drag to orbit · Scroll to zoom</span>
+        <div class="umi-pose-controls" aria-label="Adjust the 3D model orientation">
+          <button type="button" id="umi-flip" class="umi-pose-button" title="Turn the model over">Flip 180°</button>
+          <button type="button" id="umi-tilt-left" class="umi-pose-button" title="Tilt the model 90 degrees left">Tilt −90°</button>
+          <button type="button" id="umi-tilt-right" class="umi-pose-button" title="Tilt the model 90 degrees right">Tilt +90°</button>
+          <button type="button" id="umi-reset-pose" class="umi-pose-button">Reset view</button>
+        </div>
+      </div>
+      <div class="umi-model-container" id="umi-model-container" hidden>
+        <model-viewer id="umi-3d-model" alt="Interactive 3D assembly of the finger-actuated UMI gripper"
+          camera-controls touch-action="pan-y" shadow-intensity="1.1" shadow-softness="0.55" exposure="0.78" tone-mapping="aces" environment-image="neutral"
+          orientation="180deg 0deg 0deg"
+          min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 180deg auto"
+          interaction-prompt="auto" loading="lazy">
+        </model-viewer>
+        <div id="umi-viewer-status" class="umi-viewer-status">Loading interactive 3D model…</div>
+      </div>
+      <figure class="feature-figure" id="photo-figure">
+        <img id="detail-feature-image" alt="">
+        <figcaption id="detail-image-count"></figcaption>
+      </figure>
+      <div class="detail-thumbnails" id="detail-images" aria-label="Project photographs"></div>
+    </div>
+    <div class="detail-copy">
+      <h2 id="detail-title"></h2>
+      <p id="detail-sub" class="detail-sub"></p>
+      <div class="detail-writing">
+        <h3 class="visually-hidden">Project details</h3>
+        <ul class="points" id="detail-points"></ul>
+      </div>
+      <div id="detail-tags" class="detail-tags"></div>
+    </div>
+  </div>
+</dialog>
+<script>
+const projects={"umi":{"title":"Finger-Actuated UMI Gripper","subtitle":"Gripper design for manipulation demonstrations","category":"Humanoid manipulation","images":["umi_cad.png"],"tags":["Onshape","UMI","Mechanical design"],"what":"A finger-actuated gripper designed for UMI-style manipulation demonstrations on a humanoid platform.","how":"Designed the gripper mechanism, finger geometry, mounting arrangement, and actuator interface in CAD.","result":"Completed the CAD concept for further prototyping and testing.","bullets":["Developed a finger-actuated UMI gripper concept intended for collecting human manipulation demonstrations that can inform humanoid robot imitation-learning workflows.","Modeled the full mechanical assembly in Onshape, including the finger profiles, actuator interface, transmission packaging, attachment features, and clearances over the intended motion range.","Considered grasp aperture, contact geometry, and mechanical travel limits to support handling objects of different sizes without excessive interference between the fingers and central housing.","Structured the design around modular interfaces so the finger geometry and contact features could be revised independently of the main gripper body.","Completed the CAD design stage; fabrication, instrumented testing, and validation of manipulation performance remain future work."],"model":"umi"},"effector":{"title":"Humanoid End Effector","subtitle":"Gripper with compliant fingertips and a wrist camera","category":"Humanoid manipulation","images":["effector_render.webp","umi_real_1.jpg","umi_real_2.jpg"],"tags":["CAD","TPU fingertips","OV3660 camera"],"what":"A humanoid end effector for replicating manipulation tasks demonstrated using a UMI gripper.","how":"Designed interchangeable compliant fingertips and an onboard OV3660 camera mount. Built a prototype and integrated it with the humanoid hardware.","result":"Progressed from CAD to physical prototype and humanoid integration. Further vision-guided manipulation development is ongoing.","bullets":["Developed a modular humanoid end-effector concept for reproducing object-manipulation demonstrations recorded using a UMI-style data-collection platform, with attention to grasp geometry, integration constraints, and repeatable assembly.","Designed the gripper housing, finger transmission packaging, and interchangeable fingertip interfaces in CAD, allowing compliant contact surfaces to be exchanged without redesigning the complete end-effector assembly.","Explored rigid printed finger structures paired with flexible TPU contact features to improve conformity to irregular objects and distribute contact over a larger area during grasping.","Integrated a wrist-mounted OV3660 camera into the mechanical packaging, considering viewing angle, proximity to the fingertips, field-of-view obstruction, and available space around the wrist attachment.","Progressed through CAD iterations and a physical prototype, checking the overall fit, mounting interfaces, and installation on the humanoid platform. Vision-guided manipulation experiments remain a next step."],"model":"effector"},"actuator":{"title":"Planetary Robotic Actuator","subtitle":"Compact, low-cost planetary gear reduction","category":"Actuation","images":["actuator_render.webp","p4_1.jpg","p4_2.jpg"],"tags":["Onshape","NEMA 17","Planetary gears"],"what":"A compact planetary gearbox actuator developed for the joints of a custom robotic arm.","how":"Designed and printed two-stage gearboxes with 25:1 and 50:1 reduction ratios and simplified the mechanical assembly.","result":"Tested approximately 1.77 N·m at 25:1 and at least 3.83 N·m at 50:1 in static load tests.","bullets":["Designed a compact, two-stage planetary reduction actuator for robotic arm joints, using a NEMA 17 stepper motor and a 3D-printed gearbox architecture to keep the assembly inexpensive and easy to reproduce.","Developed 25:1 and 50:1 configurations, selecting gear geometry, planet-carrier arrangements, bearing supports, and shaft interfaces to transmit torque through the two reduction stages.","Iterated the enclosure and internal layout to reduce unnecessary parts and improve assembly access; the redesign reduced the mechanical part count from approximately 36 to 22.","Performed static load tests with a known mass and lever arm to evaluate output capability: approximately 1.77 N·m for the 25:1 unit and at least 3.83 N·m for the larger 50:1 configuration.","Investigated backlash, gear clearances, and printed-part tolerances as practical limitations of low-cost polymer transmissions, with further development aimed at integrating motor drivers and joint feedback."],"model":"actuator"},"leader":{"title":"Leader Arm + Gripper","subtitle":"Manual teleoperation and demonstration collection","category":"Teleoperation","images":["leader_render.webp","p5_1.jpg","leader_setup.jpg"],"tags":["6-DOF","Teleoperation","CAD"],"what":"A leader arm and gripper interface for recording human manipulation demonstrations.","how":"Developed the gripper slider and mechanical interfaces for operator input alongside the team’s leader-arm setup.","result":"Integrated the gripper into a working teleoperation data-collection setup.","bullets":["Designed and iterated a hand-operated leader gripper that converts the operator’s finger motion into an input for robotic manipulation demonstrations, focusing on comfortable actuation and straightforward repeatability.","Developed a linear sliding mechanism with paired finger loops, supported by guide rails and a printed structure to constrain movement and reduce unwanted lateral play.","Revised the finger geometry, handle, fastening features, and assembly interfaces through CAD and 3D-printed iterations, accounting for grip comfort, travel, and component accessibility.","Integrated the gripper with WATonomous’s leader-arm teleoperation hardware so the operator could provide gripper commands alongside arm motion during demonstration collection.","Worked alongside the team’s multi-DOF leader-arm development, including joint-position sensing and packaging considerations for a portable, low-inertia operator interface."],"model":"leader"},"arm":{"title":"4-DOF Robotic Arm","subtitle":"Custom arm built around printed actuators","category":"Personal project","images":["arm_render.webp","arm_assembled.jpg","arm_prototype.jpg"],"tags":["4-DOF","ESP32","Onshape"],"what":"A compact robotic arm built around my own planetary gear actuators.","how":"Designed the joints, bearing supports, and mechanical links with 50:1 base and shoulder gearboxes and 25:1 elbow and wrist reductions.","result":"Constructed a mechanical prototype; coordinated control and encoder integration remain in progress.","bullets":["Designed and built a compact 4-DOF robotic arm around custom two-stage planetary actuators, with the arm’s link geometry, joint housings, and reduction stages developed together in CAD.","Specified 50:1 gear reduction at the base and shoulder and 25:1 at the elbow and wrist, balancing the higher load demands of proximal joints with the package size and speed requirements toward the end of the arm.","Developed printed mechanical links, bilateral joint supports, and bearing and motor mounting features to improve assembly alignment and support transmission loads through the arm structure.","Constructed a physical prototype using stepper-motor-driven joints, including iterative fitting and integration of the custom actuator modules into the multi-joint assembly.","Explored an ESP32-based control architecture with stepper drivers and AS5600 magnetic encoders for joint-position feedback. Coordinated closed-loop control and complete system validation remain in progress."],"model":"arm"}};
+const embeddedImages={"assets/arm_render.webp":"assets/arm_render.webp","assets/actuator_render.webp":"assets/actuator_render.webp","assets/leader_render.webp":"assets/leader_render.webp","assets/effector_render.webp":"assets/effector_render.webp","assets/p4_0.jpg":"assets/p4_0.jpg","assets/effector_cad.png":"assets/effector_cad.png","assets/umi_real_1.jpg":"assets/umi_real_1.jpg","assets/arm_assembled.jpg":"assets/arm_assembled.jpg","assets/p5_1.jpg":"assets/p5_1.jpg","assets/arm_prototype.jpg":"assets/arm_prototype.jpg","assets/p7_2.jpg":"assets/p7_2.jpg","assets/p5_0.jpg":"assets/p5_0.jpg","assets/umi_cad.png":"assets/umi_cad.png","assets/effector-cutout.png":"assets/effector-cutout.png","assets/arm-cutout.png":"assets/arm-cutout.png","assets/p4_2.jpg":"assets/p4_2.jpg","assets/p4_1.jpg":"assets/p4_1.jpg","assets/p7_0.jpg":"assets/p7_0.jpg","assets/hip-cutout.png":"assets/hip-cutout.png","assets/actuator-cutout.png":"assets/actuator-cutout.png","assets/umi-cutout.png":"assets/umi-cutout.png","assets/leader_setup.jpg":"assets/leader_setup.jpg","assets/leader-cutout.png":"assets/leader-cutout.png","assets/p7_1.jpg":"assets/p7_1.jpg","assets/arm_cad.png":"assets/arm_cad.png","assets/umi_real_2.jpg":"assets/umi_real_2.jpg","assets/cover-effector.png":"assets/cover-effector.png","assets/cover-leader.png":"assets/cover-leader.png","assets/cover-actuator.png":"assets/cover-actuator.png","assets/cover-arm.png":"assets/cover-arm.png"};
+const covers={"effector":"cover-effector.png","leader":"cover-leader.png","actuator":"cover-actuator.png","umi":"umi-cutout.png","arm":"cover-arm.png"};
+const order=["effector","leader","actuator","arm","umi"];
+const imgSource=(name)=>embeddedImages['assets/'+name]||embeddedImages[name]||name;
+
+
+
+const MODEL_SOURCES={"umi":"assets/umi-assembly.glb","effector":"assets/effector-assembly.glb","leader":"assets/leader-gripper-assembly.glb","actuator":"assets/small-actuator.glb","arm":"assets/arm-assembly.glb"};const MODEL_DEFAULT_POSES={umi:{x:180,y:0,z:0},effector:{x:180,y:0,z:0},leader:{x:270,y:0,z:90},actuator:{x:0,y:0,z:0},arm:{x:270,y:0,z:0}};
+
+const grid=document.getElementById('project-grid');
+const dialog=document.getElementById('detail');
+const make=(tag,cls,txt)=>{const e=document.createElement(tag); if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
+for(const id of order){
+ const p=projects[id]; const card=make('button','project');card.type='button';card.setAttribute('aria-label','View '+p.title);
+ const visual=make('div','project-visual');const pic=new Image();pic.loading='lazy';pic.alt=p.title;pic.src=imgSource(covers[id]);visual.append(pic);
+ const info=make('div','project-info');
+ info.append(make('h3','project-title',p.title),make('p','project-sub',p.subtitle));
+ card.append(visual,info);
+ card.addEventListener('click',()=>openProject(id));grid.append(card);
+}
+
+
+let currentProjectId=null;
+let currentImageNames=[];
+let currentImageIndex=0;
+let currentMediaMode='render';
+let currentPose={x:0,y:0,z:0};
+const umiControls=document.getElementById('umi-view-controls');
+const umiModelContainer=document.getElementById('umi-model-container');
+const umiViewer=document.getElementById('umi-3d-model');
+const umiStatus=document.getElementById('umi-viewer-status');
+const umiPhotoFigure=document.getElementById('photo-figure');
+const btn3d=document.getElementById('umi-show-3d');
+const btnRender=document.getElementById('umi-show-render');
+const thumbnailBox=document.getElementById('detail-images');
+const featured=document.getElementById('detail-feature-image');
+const counter=document.getElementById('detail-image-count');
+
+function resolveModelSrc(id){
+  return MODEL_SOURCES[id] || '';
+}
+function getDefaultPose(id){
+  const pose=MODEL_DEFAULT_POSES[id]||{x:0,y:0,z:0};
+  return {x:pose.x,y:pose.y,z:pose.z};
+}
+function applyCurrentPose(){
+  umiViewer.setAttribute('orientation',`${currentPose.x}deg ${currentPose.y}deg ${currentPose.z}deg`);
+}
+function resetCurrentPose(){
+  currentPose=getDefaultPose(currentProjectId);
+  applyCurrentPose();
+  umiViewer.setAttribute('camera-orbit','0deg 75deg auto');
+  if(typeof umiViewer.jumpCameraToGoal==='function') umiViewer.jumpCameraToGoal();
+}
+function updateThumbSelection(){
+  [...thumbnailBox.children].forEach((button,i)=>{
+    const active=(currentMediaMode==='render' && i===currentImageIndex);
+    button.setAttribute('aria-pressed', active ? 'true' : 'false');
+  });
+}
+function displayImage(index){
+  currentImageIndex=index;
+  featured.src=imgSource(currentImageNames[index]);
+  featured.alt=projects[currentProjectId].title+' — image '+(index+1)+' of '+currentImageNames.length;
+  counter.textContent=currentImageNames.length>1 ? (index+1)+' / '+currentImageNames.length : '';
+  updateThumbSelection();
+}
+function buildThumbnails(){
+  thumbnailBox.replaceChildren();
+  currentImageNames.forEach((name,i)=>{
+    const button=make('button','thumb');
+    button.type='button';
+    button.setAttribute('aria-label','View image '+(i+1)+' of '+currentImageNames.length);
+    button.setAttribute('aria-pressed','false');
+    const image=new Image();
+    image.loading='lazy';
+    image.alt='';
+    image.src=imgSource(name);
+    button.append(image);
+    button.addEventListener('click',()=>{
+      setProjectView('render', i);
+    });
+    thumbnailBox.append(button);
+  });
+  const hasModel=Boolean(projects[currentProjectId].model);
+  thumbnailBox.hidden=currentImageNames.length<=1 && !hasModel;
+}
+function setProjectView(mode, imageIndex=0){
+  const hasModel=Boolean(projects[currentProjectId].model);
+  const showModel=(hasModel && mode==='3d');
+  currentMediaMode=showModel ? '3d' : 'render';
+  umiControls.hidden=!hasModel;
+  umiModelContainer.hidden=!showModel;
+  umiPhotoFigure.hidden=showModel;
+  btn3d.classList.toggle('is-active', showModel);
+  btnRender.classList.toggle('is-active', !showModel);
+  btn3d.setAttribute('aria-pressed', String(showModel));
+  btnRender.setAttribute('aria-pressed', String(!showModel));
+  if(showModel){
+    umiStatus.textContent='Loading interactive 3D model…';
+    umiViewer.alt='Interactive 3D model of '+projects[currentProjectId].title;
+    const src=resolveModelSrc(currentProjectId);
+    if(umiViewer.dataset.project!==currentProjectId || umiViewer.getAttribute('src')!==src){
+      umiViewer.setAttribute('src', src);
+      umiViewer.dataset.project=currentProjectId;
+    }
+    resetCurrentPose();
+  }else if(currentImageNames.length){
+    displayImage(imageIndex);
+  }
+  updateThumbSelection();
+}
+btn3d.addEventListener('click',()=>{ if(currentProjectId && projects[currentProjectId].model) setProjectView('3d', currentImageIndex); });
+btnRender.addEventListener('click',()=>{ if(currentProjectId) setProjectView('render', currentImageIndex); });
+
+document.getElementById('umi-flip').addEventListener('click',()=>{
+  if(!currentProjectId || !projects[currentProjectId].model) return;
+  currentPose.x=(currentPose.x+180)%360;
+  applyCurrentPose();
+});
+document.getElementById('umi-tilt-left').addEventListener('click',()=>{
+  if(!currentProjectId || !projects[currentProjectId].model) return;
+  currentPose.z=(currentPose.z-90+360)%360;
+  applyCurrentPose();
+});
+document.getElementById('umi-tilt-right').addEventListener('click',()=>{
+  if(!currentProjectId || !projects[currentProjectId].model) return;
+  currentPose.z=(currentPose.z+90)%360;
+  applyCurrentPose();
+});
+document.getElementById('umi-reset-pose').addEventListener('click',()=>{
+  if(!currentProjectId || !projects[currentProjectId].model) return;
+  resetCurrentPose();
+});
+
+umiViewer.addEventListener('load',()=>{umiStatus.textContent='Drag to rotate · Scroll to zoom';});
+umiViewer.addEventListener('error',()=>{umiStatus.textContent='Unable to display the model. Try opening through VS Code Live Server.';});
+
+function openProject(id){
+ const p=projects[id];
+ currentProjectId=id;
+ currentImageNames=p.images||[];
+ currentImageIndex=0;
+ document.getElementById('detail-title').textContent=p.title;
+ document.getElementById('detail-sub').textContent=p.subtitle;
+ buildThumbnails();
+ if(p.model){
+   setProjectView('3d',0);
+ }else{
+   umiControls.hidden=true;
+   umiModelContainer.hidden=true;
+   umiPhotoFigure.hidden=false;
+   if(currentImageNames.length) displayImage(0);
+ }
+ const list=document.getElementById('detail-points');
+ list.replaceChildren();
+ if(id==='umi'){
+   list.classList.add('umi-summary');
+   list.append(make('li','',"A finger-actuated UMI gripper being developed to collect manipulation demonstrations for humanoid robotics."));
+   list.append(make('li','',"Work in progress."));
+ }else{
+   list.classList.remove('umi-summary');
+   for(const t of p.bullets) list.append(make('li','',t));
+ }
+ const tags=document.getElementById('detail-tags');
+ tags.replaceChildren();
+ for(const t of p.tags||[]) tags.append(make('span','',t));
+ dialog.showModal();
+}
+document.getElementById('close').addEventListener('click',()=>dialog.close());
+dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+const yearElement=document.querySelector('#year');
+if(yearElement) yearElement.textContent=new Date().getFullYear();
+
+</script>
+</body>
+</html>
